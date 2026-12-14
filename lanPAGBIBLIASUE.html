@@ -72,6 +72,20 @@
             0%, 100% { transform: translateY(0px); }
             50% { transform: translateY(-10px); }
         }
+        /* Animación de entrada/salida para notificación flotante */
+        #social-proof-toast {
+            transition: transform 0.45s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.45s ease;
+        }
+        .toast-hidden {
+            opacity: 0;
+            transform: translateY(20px);
+            pointer-events: none;
+        }
+        .toast-visible {
+            opacity: 1;
+            transform: translateY(0);
+            pointer-events: auto;
+        }
     </style>
 </head>
 <body class="bg-navy-950 text-slate-100 font-sans antialiased selection:bg-gold-500 selection:text-navy-950 pb-20 md:pb-0">
@@ -650,6 +664,39 @@
         </div>
     </footer>
 
+    <!-- Notificación Flotante de Compras y Reseñas (Responsiva para Móvil y PC) -->
+    <div id="social-proof-toast" 
+         class="toast-hidden fixed bottom-20 left-3 right-3 sm:left-5 sm:right-auto md:bottom-6 md:left-6 z-40 sm:max-w-sm bg-navy-900/95 backdrop-blur-md border border-gold-500/50 rounded-2xl p-3.5 sm:p-4 shadow-2xl gold-glow"
+         role="status" 
+         aria-live="polite">
+        <button id="close-toast-btn" 
+                type="button" 
+                aria-label="Cerrar notificación"
+                class="absolute top-2.5 right-2.5 text-slate-400 hover:text-white transition-colors p-1 leading-none text-xs">
+            ✕
+        </button>
+        <div class="flex items-start space-x-3 pr-5">
+            <!-- Avatar con iniciales -->
+            <div id="toast-avatar" class="w-10 h-10 rounded-full bg-gradient-to-br from-gold-400 to-amber-600 text-navy-950 font-extrabold text-sm flex items-center justify-center shrink-0 shadow-md border border-gold-300/60">
+                MG
+            </div>
+            <!-- Contenido -->
+            <div class="min-w-0 flex-1">
+                <p class="text-xs sm:text-[13px] text-white leading-snug">
+                    <strong id="toast-name" class="text-gold-300">María González</strong> de <span id="toast-country" class="font-semibold text-white">México 🇲🇽</span> adquirió <span class="text-gold-400 font-semibold">La Biblia de los Sueños</span>
+                </p>
+                <div class="flex items-center space-x-1.5 mt-1">
+                    <span class="text-gold-400 text-[11px] tracking-tighter">★★★★★</span>
+                    <span id="toast-time" class="text-[10px] text-emerald-400 font-medium">• Compra verificada</span>
+                </div>
+                <p id="toast-review" class="text-[11px] sm:text-xs text-slate-300 italic mt-1.5 leading-relaxed">
+                    "Excelente material, 100% bíblico. Me dio mucha paz entender mis sueños."
+                </p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Barra Fija Inferior en Móvil -->
     <div class="fixed bottom-0 left-0 right-0 bg-navy-950/95 border-t border-gold-500/40 p-3 z-50 backdrop-blur-md md:hidden flex items-center justify-between shadow-2xl">
         <div>
             <span class="block text-[10px] text-slate-400 uppercase font-semibold">Oferta Especial</span>
@@ -662,6 +709,119 @@
             COMPRAR AHORA
         </a>
     </div>
+
+    <!-- Script de Rotación de Reseñas Flotantes -->
+    <script>
+        (function () {
+            const notifications = [
+                {
+                    initials: "MG",
+                    name: "María González",
+                    country: "México 🇲🇽",
+                    time: "Hace 3 min • Verificado",
+                    review: "\"Excelente material, 100% bíblico. Me dio muchísima paz y claridad al entender mis sueños.\""
+                },
+                {
+                    initials: "CR",
+                    name: "Carlos Ramírez",
+                    country: "Colombia 🇨🇴",
+                    time: "Hace 7 min • Verificado",
+                    review: "\"El tomo de discernimiento espiritual vale oro. Lo descargas al instante y se lee muy fácil en el celular.\""
+                },
+                {
+                    initials: "AM",
+                    name: "Ana Morales",
+                    country: "Costa Rica 🇨🇷",
+                    time: "Hace 12 min • Verificado",
+                    review: "\"Llevaba años buscando una guía cristiana seria sin esoterismo. Las 10 guías superaron mis expectativas.\""
+                },
+                {
+                    initials: "JL",
+                    name: "Jorge López",
+                    country: "Estados Unidos 🇺🇸",
+                    time: "Hace 18 min • Verificado",
+                    review: "\"Muy bien explicado versículo por versículo. Las oraciones de cobertura me ayudaron desde la primera noche.\""
+                },
+                {
+                    initials: "PF",
+                    name: "Patricia Fernández",
+                    country: "Argentina 🇦🇷",
+                    time: "Hace 24 min • Verificado",
+                    review: "\"Increíble biblioteca. Por fin entendí el significado bíblico de soñar con casas y agua.\""
+                },
+                {
+                    initials: "DV",
+                    name: "Daniel Vargas",
+                    country: "Perú 🇵🇪",
+                    time: "Hace 31 min • Verificado",
+                    review: "\"Una bendición para mi vida de oración e intercesión. Totalmente recomendado.\""
+                },
+                {
+                    initials: "SC",
+                    name: "Sofía Castro",
+                    country: "Chile 🇨🇱",
+                    time: "Hace 40 min • Verificado",
+                    review: "\"Lo compré con el 65% de descuento y llegó al correo en segundos. Contenido profundo y claro.\""
+                },
+                {
+                    initials: "EM",
+                    name: "Elena Martínez",
+                    country: "España 🇪🇸",
+                    time: "Hace 52 min • Verificado",
+                    review: "\"Un recurso indispensable para todo creyente que desea discernir la voz de Dios.\""
+                }
+            ];
+
+            const toast = document.getElementById("social-proof-toast");
+            const avatarEl = document.getElementById("toast-avatar");
+            const nameEl = document.getElementById("toast-name");
+            const countryEl = document.getElementById("toast-country");
+            const timeEl = document.getElementById("toast-time");
+            const reviewEl = document.getElementById("toast-review");
+            const closeBtn = document.getElementById("close-toast-btn");
+
+            let currentIndex = 0;
+            let dismissed = false;
+            let cycleTimer = null;
+
+            function showNextNotification() {
+                if (dismissed) return;
+
+                const item = notifications[currentIndex];
+                avatarEl.textContent = item.initials;
+                nameEl.textContent = item.name;
+                countryEl.textContent = item.country;
+                timeEl.textContent = "• " + item.time;
+                reviewEl.textContent = item.review;
+
+                toast.classList.remove("toast-hidden");
+                toast.classList.add("toast-visible");
+
+                // Ocultar después de 6.5 segundos y pasar al siguiente
+                cycleTimer = setTimeout(() => {
+                    toast.classList.remove("toast-visible");
+                    toast.classList.add("toast-hidden");
+
+                    currentIndex = (currentIndex + 1) % notifications.length;
+
+                    // Esperar 4 segundos antes de mostrar la siguiente persona
+                    if (!dismissed) {
+                        cycleTimer = setTimeout(showNextNotification, 4000);
+                    }
+                }, 6500);
+            }
+
+            closeBtn.addEventListener("click", () => {
+                dismissed = true;
+                clearTimeout(cycleTimer);
+                toast.classList.remove("toast-visible");
+                toast.classList.add("toast-hidden");
+            });
+
+            // Primera aparición a los 3.5 segundos de cargar la página
+            setTimeout(showNextNotification, 3500);
+        })();
+    </script>
 
 </body>
 </html>
